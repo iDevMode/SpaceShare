@@ -20,10 +20,12 @@ interface GoogleMapProps {
   onMarkerClick?: (spaceId: number) => void
 }
 
+type MarkerWithInfo = google.maps.Marker & { infoWindow?: google.maps.InfoWindow }
+
 export default function GoogleMap({ spaces, onMarkerClick }: GoogleMapProps) {
   const mapRef = useRef<HTMLDivElement>(null)
-  const [map, setMap] = useState<google.maps.Map | null>(null)
-  const [markers, setMarkers] = useState<google.maps.Marker[]>([])
+  const [, setMap] = useState<google.maps.Map | null>(null)
+  const [markers, setMarkers] = useState<MarkerWithInfo[]>([])
 
   useEffect(() => {
     // Initialize Google Maps
@@ -57,7 +59,7 @@ export default function GoogleMap({ spaces, onMarkerClick }: GoogleMapProps) {
         const newMarkers = spaces
           .filter(space => space.coordinates)
           .map(space => {
-            const marker = new google.maps.Marker({
+            const marker: MarkerWithInfo = new google.maps.Marker({
               position: space.coordinates,
               map: mapInstance,
               title: space.title,
