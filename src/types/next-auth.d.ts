@@ -6,7 +6,7 @@ declare module 'next-auth' {
     role?: Role | string
   }
   interface Session {
-    user: DefaultSession['user'] & { id?: string; role?: Role | string }
+    user: DefaultSession['user'] & { id?: string; role?: Role | string; guestTermsAccepted?: boolean }
   }
 }
 
@@ -14,5 +14,7 @@ declare module 'next-auth/jwt' {
   interface JWT {
     id?: string
     role?: Role | string
+    /** False until the account agrees to the Guest terms (Google sign-ups do this after signing in). */
+    guestTermsAccepted?: boolean
   }
 }

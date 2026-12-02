@@ -1,13 +1,24 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Input } from '@/components/common/Input'
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton'
 
-export default function LoginPage() {
+const SIGN_IN_ERRORS: Record<string, string> = {
+  OAuthAccountNotLinked:
+    'That email already has a SpaceShare password. Sign in with your email and password instead.',
+  OAuthSignin: 'Google sign-in failed. Please try again.',
+  OAuthCallback: 'Google sign-in failed. Please try again.',
+}
+
+function LoginForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const callbackUrl = searchParams.get('callbackUrl') ?? '/'
+  const urlError = searchParams.get('error')
   const [error, setError] = useState<string>('')
   const [isLoading, setIsLoading] = useState(false)
 
@@ -26,7 +37,7 @@ export default function LoginPage() {
     setIsLoading(false)
 
     if (!response?.error) {
-      router.push('/')
+      router.push(callbackUrl)
       router.refresh()
     } else {
       setError('Invalid email or password')
@@ -38,8 +49,24 @@ export default function LoginPage() {
       <div className="space-y-2 text-center">
         <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
         <p className="text-sm text-slate-600">
-          Enter your email to sign in to your account
+          Sign in to your account
         </p>
+      </div>
+      {searchParams.get('registered') && (
+        <p className="rounded-md bg-green-50 p-3 text-sm text-green-800">
+          Account created. We&apos;ve emailed you a link to verify your email address. Sign in below.
+        </p>
+      )}
+      {urlError && (
+        <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+          {SIGN_IN_ERRORS[urlError] ?? 'Sign-in failed. Please try again.'}
+        </p>
+      )}
+      <GoogleSignInButton callbackUrl={callbackUrl} disabled={isLoading} />
+      <div className="flex items-center gap-3 text-xs uppercase text-slate-500">
+        <span className="h-px flex-1 bg-slate-200" />
+        or with email
+        <span className="h-px flex-1 bg-slate-200" />
       </div>
       <form onSubmit={onSubmit} className="space-y-4">
         <Input
@@ -74,4 +101,12 @@ export default function LoginPage() {
       </div>
     </div>
   )
-} 
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  )
+}

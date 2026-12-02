@@ -1,15 +1,24 @@
 import { hash } from 'bcrypt'
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { sendVerificationEmail } from '@/server/accounts/email-verification'
+import { getServices } from '@/server/services'
 
 export async function POST(req: Request) {
   try {
-    const { name, email, password, role } = await req.json()
+    const { name, email, password, role, acceptedGuestTerms } = await req.json()
 
     // Validate input
     if (!email || !password || !name || !role) {
       return NextResponse.json(
         { error: 'Missing required fields' },
+        { status: 400 }
+      )
+    }
+
+    if (acceptedGuestTerms !== true) {
+      return NextResponse.json(
+        { error: 'Please agree to the Guest terms and privacy policy' },
         { status: 400 }
       )
     }
@@ -36,9 +45,12 @@ export async function POST(req: Request) {
         email,
         password: hashedPassword,
         // Never accept 'admin' from sign-up: the Admin role guards the Admin area.
-        role: role === 'host' ? 'host' : 'user'
+        role: role === 'host' ? 'host' : 'user',
+        guestTermsAcceptedAt: getServices().clock.now()
       }
     })
+
+    await sendVerificationEmail(user)
 
     return NextResponse.json({
       id: user.id,
@@ -53,4 +65,4 @@ export async function POST(req: Request) {
       { status: 500 }
     )
   }
-} 
+}

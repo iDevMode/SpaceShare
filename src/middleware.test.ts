@@ -9,12 +9,16 @@ beforeAll(() => {
   process.env.NEXTAUTH_SECRET = SECRET
 })
 
-async function requestAs(path: string, role?: 'user' | 'host' | 'admin') {
+async function requestAs(
+  path: string,
+  role?: 'user' | 'host' | 'admin',
+  { guestTermsAccepted = true }: { guestTermsAccepted?: boolean } = {}
+) {
   const headers = new Headers()
   if (role) {
     const jwt = await encode({
       secret: SECRET,
-      token: { sub: `${role}-1`, email: `${role}@example.com`, id: `${role}-1`, role },
+      token: { sub: `${role}-1`, email: `${role}@example.com`, id: `${role}-1`, role, guestTermsAccepted },
     })
     headers.set('cookie', `next-auth.session-token=${jwt}`)
   }
@@ -75,5 +79,17 @@ describe('Guest area', () => {
 
   it('does not treat look-alike paths as protected', async () => {
     expect((await requestAs('/hosting-tips')).headers.get('location')).toBeNull()
+  })
+})
+
+describe('Guest terms', () => {
+  it('asks a signed-in account that has not agreed to the Guest terms to agree first', async () => {
+    const res = await requestAs('/bookings', 'user', { guestTermsAccepted: false })
+    expect(redirectPath(res)).toBe('/welcome')
+    expect(new URL(res.headers.get('location')!).searchParams.get('callbackUrl')).toBe('/bookings')
+  })
+
+  it('lets an account that has agreed through', async () => {
+    expect((await requestAs('/profile', 'user', { guestTermsAccepted: true })).headers.get('location')).toBeNull()
   })
 })

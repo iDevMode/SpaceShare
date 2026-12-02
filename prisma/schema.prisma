@@ -15,17 +15,61 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String    @unique
-  password      String
-  role          String    @default("user")
-  emailVerified DateTime?
-  image         String?
+  id                       String    @id @default(cuid())
+  name                     String?
+  email                    String    @unique
+  /// Null for accounts that only sign in with Google.
+  password                 String?
+  role                     String    @default("user")
+  emailVerified            DateTime?
+  image                    String?
+  /// UK mobile number in +44 form, added by the Guest on their profile.
+  mobile                   String?
+  /// When the account agreed to the Guest terms and privacy policy.
+  guestTermsAcceptedAt     DateTime?
   /// The Host's Stripe Connect Express account (ADR 0002). Set when they start onboarding.
-  stripeAccountId          String?  @unique
+  stripeAccountId          String?   @unique
   /// True while Stripe reports charges and payouts enabled on that account (set by the account.updated webhook).
-  stripeOnboardingComplete Boolean  @default(false)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  stripeOnboardingComplete Boolean   @default(false)
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+  accounts                 Account[]
+  sessions                 Session[]
+}
+
+/// A sign-in method linked to a User (e.g. Google). Shape required by @auth/prisma-adapter.
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+/// Required by @auth/prisma-adapter. Unused while sessions are JWTs.
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// One-time email verification links. `token` holds a SHA-256 hash, never the raw token.
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
 }
