@@ -1,3 +1,21 @@
+/** A Stripe webhook event, narrowed to what SpaceShare acts on. */
+export type PaymentsEvent =
+  | {
+      type: 'host-account-updated'
+      accountId: string
+      chargesEnabled: boolean
+      payoutsEnabled: boolean
+    }
+  | { type: 'unhandled'; stripeType: string }
+
+/** Thrown by `parseWebhookEvent` when the payload was not signed by Stripe. */
+export class InvalidWebhookSignatureError extends Error {
+  constructor(message = 'Stripe webhook signature did not verify') {
+    super(message)
+    this.name = 'InvalidWebhookSignatureError'
+  }
+}
+
 /**
  * Payments port (Stripe Connect Express in production).
  * All money is integer pence in GBP.
@@ -42,4 +60,10 @@ export interface Payments {
     paymentIntentId: string
     idempotencyKey: string
   }): Promise<{ transferId: string }>
+
+  /**
+   * Verifies a webhook delivery's signature against the raw request body and
+   * returns the event. Throws InvalidWebhookSignatureError if it doesn't verify.
+   */
+  parseWebhookEvent(input: { payload: string; signature: string }): Promise<PaymentsEvent>
 }
