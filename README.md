@@ -79,8 +79,10 @@ npm run dev
 | `TEST_DATABASE_URL` | tests | A throwaway Postgres database. Its name must contain `test`, because the suite deletes everything in it. Defaults to `postgresql://postgres:postgres@localhost:5432/spaceshare_test`. |
 | `NEXTAUTH_URL` | app | The app's base URL, e.g. `http://localhost:3000`. |
 | `NEXTAUTH_SECRET` | app | A random secret, e.g. from `openssl rand -base64 32`. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in | An OAuth client ID of type "Web application" from Google Cloud console. Add `<NEXTAUTH_URL>/api/auth/callback/google` as an authorised redirect URI. |
+| `RESEND_API_KEY`, `EMAIL_FROM` | email | A Resend API key, and a From address on a domain verified in Resend, e.g. `SpaceShare <hello@spaceshare.co.uk>`. Verification links use `NEXTAUTH_URL`. |
 
-Stripe, Resend and Supabase storage keys are added by the tickets that wire up those adapters.
+Stripe and Supabase storage keys are added by the tickets that wire up those adapters.
 
 ## Testing
 

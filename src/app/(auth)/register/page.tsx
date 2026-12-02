@@ -4,14 +4,21 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Input } from '@/components/common/Input'
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton'
+import { GUEST_TERMS_TICKED_KEY, GuestTermsCheckbox } from '@/components/auth/GuestTermsCheckbox'
 
 export default function RegisterPage() {
   const router = useRouter()
   const [error, setError] = useState<string>('')
   const [isLoading, setIsLoading] = useState(false)
+  const [agreed, setAgreed] = useState(false)
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!agreed) {
+      setError('Please agree to the Guest terms and privacy policy')
+      return
+    }
     setIsLoading(true)
     setError('')
 
@@ -22,14 +29,15 @@ export default function RegisterPage() {
         name: formData.get('name'),
         email: formData.get('email'),
         password: formData.get('password'),
-        role: formData.get('role')
+        role: formData.get('role'),
+        acceptedGuestTerms: agreed
       })
     })
 
     setIsLoading(false)
 
     if (response.ok) {
-      router.push('/login')
+      router.push('/login?registered=1')
     } else {
       const data = await response.json()
       setError(data.error || 'Something went wrong')
@@ -43,6 +51,16 @@ export default function RegisterPage() {
         <p className="text-sm text-slate-600">
           Enter your details to create your account
         </p>
+      </div>
+      <GuestTermsCheckbox checked={agreed} onChange={setAgreed} disabled={isLoading} />
+      <GoogleSignInButton
+        disabled={!agreed || isLoading}
+        onBeforeSignIn={() => sessionStorage.setItem(GUEST_TERMS_TICKED_KEY, '1')}
+      />
+      <div className="flex items-center gap-3 text-xs uppercase text-slate-500">
+        <span className="h-px flex-1 bg-slate-200" />
+        or with email
+        <span className="h-px flex-1 bg-slate-200" />
       </div>
       <form onSubmit={onSubmit} className="space-y-4">
         <Input
@@ -100,7 +118,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
-          disabled={isLoading}
+          disabled={isLoading || !agreed}
         >
           {isLoading ? 'Creating account...' : 'Create account'}
         </button>
@@ -113,4 +131,4 @@ export default function RegisterPage() {
       </div>
     </div>
   )
-} 
+}
