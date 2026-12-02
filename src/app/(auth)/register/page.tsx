@@ -29,7 +29,6 @@ export default function RegisterPage() {
         name: formData.get('name'),
         email: formData.get('email'),
         password: formData.get('password'),
-        role: formData.get('role'),
         acceptedGuestTerms: agreed
       })
     })
@@ -86,32 +85,6 @@ export default function RegisterPage() {
           required
           disabled={isLoading}
         />
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-slate-700">
-            Account Type
-          </label>
-          <div className="flex space-x-4">
-            <label className="flex items-center space-x-2">
-              <input
-                type="radio"
-                name="role"
-                value="user"
-                defaultChecked
-                className="h-4 w-4 text-blue-600"
-              />
-              <span className="text-sm">User</span>
-            </label>
-            <label className="flex items-center space-x-2">
-              <input
-                type="radio"
-                name="role"
-                value="host"
-                className="h-4 w-4 text-blue-600"
-              />
-              <span className="text-sm">Host</span>
-            </label>
-          </div>
-        </div>
         {error && (
           <p className="text-sm text-red-500">{error}</p>
         )}

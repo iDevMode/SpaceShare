@@ -6,10 +6,10 @@ import { getServices } from '@/server/services'
 
 export async function POST(req: Request) {
   try {
-    const { name, email, password, role, acceptedGuestTerms } = await req.json()
+    const { name, email, password, acceptedGuestTerms } = await req.json()
 
     // Validate input
-    if (!email || !password || !name || !role) {
+    if (!email || !password || !name) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
@@ -44,8 +44,9 @@ export async function POST(req: Request) {
         name,
         email,
         password: hashedPassword,
-        // Never accept 'admin' from sign-up: the Admin role guards the Admin area.
-        role: role === 'host' ? 'host' : 'user',
+        // Every sign-up is a Guest. Hosts become Hosts later from /become-a-host,
+        // agreeing to the Host terms; 'admin' is never granted from sign-up.
+        role: 'user',
         guestTermsAcceptedAt: getServices().clock.now()
       }
     })

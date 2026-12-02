@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { signOut } from 'next-auth/react'
+import Link from 'next/link'
+import { signOut, useSession } from 'next-auth/react'
 import { Button } from '@/components/ui/Button'
 
 interface Profile {
@@ -12,6 +13,8 @@ interface Profile {
 }
 
 export default function ProfilePage() {
+  const { data: session } = useSession()
+  const canHost = session?.user?.role === 'host' || session?.user?.role === 'admin'
   const [profile, setProfile] = useState<Profile | null>(null)
   const [mobile, setMobile] = useState('')
   const [mobileMessage, setMobileMessage] = useState<{ ok: boolean; text: string } | null>(null)
@@ -105,6 +108,18 @@ export default function ProfilePage() {
                 {mobileMessage.text}
               </p>
             )}
+          </section>
+
+          <section className="rounded-card border border-line p-6">
+            <h2 className="text-lg font-semibold">Hosting</h2>
+            <p className="mt-1 text-sm text-mute">
+              {canHost
+                ? 'Manage your Venues, Spaces and Stripe account.'
+                : 'Have spare desks or rooms? List them on SpaceShare from this same account.'}
+            </p>
+            <Button asChild variant="outline" size="sm" className="mt-4">
+              <Link href={canHost ? '/host' : '/become-a-host'}>{canHost ? 'Switch to hosting' : 'Become a Host'}</Link>
+            </Button>
           </section>
         </div>
       )}

@@ -31,10 +31,13 @@ model User {
   stripeAccountId          String?   @unique
   /// True while Stripe reports charges and payouts enabled on that account (set by the account.updated webhook).
   stripeOnboardingComplete Boolean   @default(false)
+  /// When the account agreed to the Host terms, on becoming a Host.
+  hostTermsAcceptedAt      DateTime?
   createdAt                DateTime  @default(now())
   updatedAt                DateTime  @updatedAt
   accounts                 Account[]
   sessions                 Session[]
+  venues                   Venue[]
 }
 
 /// A sign-in method linked to a User (e.g. Google). Shape required by @auth/prisma-adapter.
@@ -72,4 +75,102 @@ model VerificationToken {
   expires    DateTime
 
   @@unique([identifier, token])
+}
+
+/// Where a Venue stands. Later tickets add submission, approval and suspension.
+enum VenueStatus {
+  draft
+}
+
+enum Amenity {
+  parking
+  fast_wifi
+  quiet
+  phone_booth
+}
+
+/// The physical place a Host lists (see GLOSSARY.md). Holds one or more Spaces.
+model Venue {
+  id             String         @id @default(cuid())
+  hostId         String
+  host           User           @relation(fields: [hostId], references: [id], onDelete: Restrict)
+  status         VenueStatus    @default(draft)
+  name           String
+  description    String         @default("")
+  addressLine1   String
+  addressLine2   String?
+  city           String
+  /// Normalised UK postcode, e.g. "SK1 1AA".
+  postcode       String
+  /// The local authority the postcode is in; must be in the Launch region.
+  localAuthority String
+  latitude       Float
+  longitude      Float
+  amenities      Amenity[]
+  openingHours   OpeningHours[]
+  spaces         Space[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([hostId])
+}
+
+/// A Venue's opening hours on one day of the week. A day with no row is closed.
+model OpeningHours {
+  id        String @id @default(cuid())
+  venueId   String
+  venue     Venue  @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  /// ISO day of the week: 1 = Monday ... 7 = Sunday.
+  dayOfWeek Int
+  /// Hour of the day the Venue opens, 0-23 (on the hour, UK local time).
+  opensAt   Int
+  /// Hour of the day the Venue closes, 1-24, after opensAt.
+  closesAt  Int
+
+  @@unique([venueId, dayOfWeek])
+}
+
+enum SpaceType {
+  hot_desk
+  private_office
+  meeting_room
+}
+
+enum BookingLength {
+  hourly
+  half_day
+  full_day
+}
+
+/// The thing a Guest books inside a Venue (see GLOSSARY.md).
+model Space {
+  id                 String       @id @default(cuid())
+  venueId            String
+  venue              Venue        @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  type               SpaceType
+  name               String
+  description        String       @default("")
+  /// Hot desk only: how many interchangeable desks the Host has.
+  deskCount          Int?
+  /// Private office / Meeting room only: the most people the room holds.
+  capacity           Int?
+  /// How many hours before its start the Space can be booked. 0 = no Minimum notice.
+  minimumNoticeHours Int          @default(0)
+  prices             SpacePrice[]
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  @@index([venueId])
+}
+
+/// The Price for one Booking length the Space offers. Hourly is per hour.
+model SpacePrice {
+  id            String        @id @default(cuid())
+  spaceId       String
+  space         Space         @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  bookingLength BookingLength
+  /// GBP, in pence.
+  pricePence    Int
+
+  @@unique([spaceId, bookingLength])
 }

@@ -21,7 +21,6 @@ const ada = {
   name: 'Ada Lovelace',
   email: 'ada@example.com',
   password: 'correct horse',
-  role: 'user',
   acceptedGuestTerms: true,
 }
 
@@ -37,6 +36,14 @@ describe('POST /api/auth/register', () => {
     const stored = await prisma.user.findUniqueOrThrow({ where: { email: ada.email } })
     expect(stored.password).not.toBe(ada.password)
     expect(await compare(ada.password, stored.password!)).toBe(true)
+  })
+
+  it('signs everyone up as a Guest, so Hosts must agree to the Host terms by becoming a Host later', async () => {
+    const response = await register({ ...ada, role: 'host' })
+
+    expect((await response.json()).role).toBe('user')
+    const stored = await prisma.user.findUniqueOrThrow({ where: { email: ada.email } })
+    expect(stored.role).toBe('user')
   })
 
   it('stores when the Guest agreed to the Guest terms and privacy policy', async () => {
