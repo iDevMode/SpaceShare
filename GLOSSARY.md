@@ -1,6 +1,12 @@
 # SpaceShare
 
-SpaceShare is an on-demand marketplace where people book local workspace by the hour or day, confirmed instantly, the way they'd order a ride. It launches as a mobile-responsive web app in one region of North West England.
+SpaceShare is an on-demand marketplace where people book local workspace by the hour or day, confirmed instantly, the way they'd order a ride. It launches as a mobile-responsive web app in the Launch region.
+
+## Market
+
+**Launch region**:
+Cheshire East, Manchester and Stockport. Venues outside it are not accepted in v1.
+_Avoid_: North West (too broad)
 
 ## People
 
@@ -28,6 +34,12 @@ _Avoid_: Unit, resource, room (unless it is a Meeting room), listing
 **Space type**:
 One of **Hot desk**, **Private office** or **Meeting room**. No other types at launch.
 
+**Hot desk**:
+A pool of interchangeable desks at a Venue; the Host sets how many, and a Booking takes one desk from the pool, never a numbered desk.
+
+**Private office** / **Meeting room**:
+Booked and priced as a whole room, not per person; the Guest states a headcount up to the room's capacity.
+
 **Access instructions**:
 The Host's written directions for getting in (door code, reception, key safe), shown to a Guest only once their Booking is confirmed.
 _Avoid_: Check-in details, entry info
@@ -35,7 +47,7 @@ _Avoid_: Check-in details, entry info
 ## Booking
 
 **Booking**:
-A Guest's paid, confirmed reservation of one Space for one time slot. There is no pending or request state: a Booking exists only once payment succeeds (Instant book).
+A Guest's paid, confirmed reservation of one Space for one time slot that starts on the hour and fits inside the Venue's opening hours. There is no pending or request state: a Booking exists only once payment succeeds (Instant book).
 _Avoid_: Reservation, request, order, trip
 
 **Instant book**:
@@ -43,13 +55,23 @@ The only booking mode: confirmation is immediate on payment, with no Host approv
 _Avoid_: Request to book
 
 **Booking length**:
-One of **Hourly**, **Half day** or **Full day**. Weekly and monthly lengths are not offered.
+One of **Hourly** (1 to 8 consecutive hours), **Half day** (any 4 consecutive hours) or **Full day** (the Venue's whole opening hours that day). The Host chooses which lengths each Space offers and sets a price for each. Weekly and monthly lengths are not offered.
+
+**Minimum notice**:
+An optional Host setting for how soon before its start a Space can be booked. Default is none, so Guests can book starting now; the furthest ahead is 60 days.
 
 **Availability**:
 When a Space can be booked: the Venue's weekly opening hours, the number of that Space the Host has, minus existing Bookings and any dates the Host has blocked.
 
 **Cancellation**:
 A Guest ending a Booking before it starts. Free with a full refund until 24 hours before the start; no refund after that. One rule applies to every Booking.
+
+**Host cancellation**:
+A Host ending a confirmed Booking. The Guest is refunded in full automatically and the Admin can see it; no Host penalty in v1.
+
+**Wishlist**:
+A Guest's saved Venues to come back to.
+_Avoid_: Favourites, saved list
 
 **Review**:
 A Guest's rating and comment on a Space, left after their Booking ends. Hosts do not review Guests.
@@ -61,7 +83,7 @@ The share of each Booking's price that SpaceShare keeps: 15%, charged to the Hos
 _Avoid_: Fee, cut, service charge
 
 **Launch offer**:
-0% Commission on each Host's first 10 Bookings.
+0% Commission on each Host's first 10 Bookings, counted across all of that Host's Venues.
 
 **Payout**:
-Money transferred to a Host for their Bookings, net of Commission, via Stripe Connect.
+Money sent to a Host for a Booking, net of Commission, via Stripe Connect Express, after that Booking ends. A Host can't publish a Venue until their Stripe onboarding is complete.
