@@ -2,20 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * SpaceShare design tokens (from the Airbnb-style design preview).
+ * Tailwind exposes these as `brand`, `ink`, `mute`, `line` and `soft`
+ * (see tailwind.config.ts); use those classes rather than raw colours.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-brand: #3d3bff;      /* SpaceShare indigo: links, active tab, focus */
+  --color-brand-end: #6a2cff;  /* end of the primary button gradient */
+  --color-brand-hover: #2f2de0;
+  --color-ink: #222222;        /* body text and dark UI */
+  --color-mute: #6a6a6a;       /* secondary text */
+  --color-line: #ebebeb;       /* dividers and borders */
+  --color-soft: #f7f7f7;       /* soft grey grounds */
+  --color-surface: #ffffff;
+  --radius-control: 10px;
+  --radius-card: 14px;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  font-family: var(--font-figtree), system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
 }

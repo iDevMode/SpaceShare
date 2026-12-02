@@ -1,9 +1,8 @@
 'use client'
 
-import { Search, Calendar, Star, Heart, MapPin } from 'lucide-react'
+import { Search, Star, Heart, MapPin } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import GoogleMap from '@/components/map/GoogleMap'
-import Header from '@/components/layout/Header'
 
 interface FilterState {
   size: string | null
@@ -226,9 +225,8 @@ export default function SearchPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <Header />
       {/* Search Header */}
-      <div className="sticky top-16 z-10 border-b bg-white shadow-sm">
+      <div className="sticky top-16 z-10 md:top-20 border-b bg-white shadow-sm">
         <div className="mx-auto max-w-7xl px-4 py-4">
           {/* Search Bar */}
           <div className="flex items-center gap-2">
@@ -391,6 +389,7 @@ export default function SearchPage() {
                     )}
                   </div>
                   <button 
+                    aria-label="Save to Wishlist"
                     onClick={(e) => {
                       e.stopPropagation()
                       toggleFavorite(space.id)

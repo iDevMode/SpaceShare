@@ -35,7 +35,8 @@ export async function POST(req: Request) {
         name,
         email,
         password: hashedPassword,
-        role
+        // Never accept 'admin' from sign-up: the Admin role guards the Admin area.
+        role: role === 'host' ? 'host' : 'user'
       }
     })
 

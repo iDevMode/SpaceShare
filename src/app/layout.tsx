@@ -1,35 +1,36 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Figtree } from "next/font/google";
 import "./globals.css";
-import { MainNav } from "@/components/layout/MainNav";
 import { Providers } from "./providers";
-import { getServerSession } from "next-auth";
-import { authOptions } from "./api/auth/[...nextauth]/route";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { BottomNav } from "@/components/layout/BottomNav";
 
-const inter = Inter({ subsets: ["latin"] });
+const figtree = Figtree({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-figtree",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "SpaceShare - On-Demand Co-Working Spaces",
-  description: "Find and book co-working spaces by the hour, day, week, or month.",
+  title: "SpaceShare: book a desk, office or meeting room near you",
+  description:
+    "Book hot desks, private offices and meeting rooms by the hour or day, confirmed instantly.",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const session = await getServerSession(authOptions);
-
   return (
-    <html lang="en">
-      <body className={inter.className}>
+    <html lang="en-GB" className={figtree.variable}>
+      <body className="font-sans antialiased">
         <Providers>
-          <header>
-            <MainNav userRole={session?.user?.role as 'user' | 'host'} />
-          </header>
-          <main className="min-h-screen bg-slate-50">
-            {children}
-          </main>
+          <SiteHeader />
+          {/* Bottom padding keeps content clear of the mobile tab bar. */}
+          <main className="min-h-[calc(100vh-4rem)] pb-20 md:pb-0">{children}</main>
+          <BottomNav />
         </Providers>
       </body>
     </html>
