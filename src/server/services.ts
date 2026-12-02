@@ -1,4 +1,5 @@
-import type { Clock, Email, Payments, PhotoStorage } from '@/server/ports'
+import type { Clock, Email, Geocoder, Payments, PhotoStorage } from '@/server/ports'
+import { PostcodesIoGeocoder } from '@/server/adapters/real/postcodes-io-geocoder'
 import { ResendEmail } from '@/server/adapters/real/resend-email'
 import { StripePayments } from '@/server/adapters/real/stripe-payments'
 import { SupabasePhotoStorage } from '@/server/adapters/real/supabase-photo-storage'
@@ -9,6 +10,7 @@ export interface Services {
   payments: Payments
   email: Email
   photoStorage: PhotoStorage
+  geocoder: Geocoder
   clock: Clock
 }
 
@@ -20,6 +22,7 @@ function createRuntimeServices(): Services {
     payments: new StripePayments(),
     email: new ResendEmail(),
     photoStorage: new SupabasePhotoStorage(),
+    geocoder: new PostcodesIoGeocoder(),
     clock: systemClock,
   }
 }

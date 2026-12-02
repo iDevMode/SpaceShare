@@ -42,9 +42,13 @@ export function SiteHeader() {
               Admin
             </Link>
           )}
-          {canHost && (
+          {canHost ? (
             <Link href="/host" className="rounded-full px-4 py-2 text-sm font-semibold text-ink hover:bg-soft">
               Switch to hosting
+            </Link>
+          ) : (
+            <Link href="/become-a-host" className="rounded-full px-4 py-2 text-sm font-semibold text-ink hover:bg-soft">
+              Become a Host
             </Link>
           )}
           <Link
