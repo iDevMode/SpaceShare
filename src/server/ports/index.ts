@@ -1,4 +1,5 @@
 export type { Clock } from './clock'
 export type { Email, EmailMessage } from './email'
-export type { Payments } from './payments'
+export type { Payments, PaymentsEvent } from './payments'
+export { InvalidWebhookSignatureError } from './payments'
 export type { PhotoStorage } from './photo-storage'
