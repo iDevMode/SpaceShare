@@ -24,7 +24,7 @@ A SpaceShare staff member who approves Venues before they go live and can see al
 ## Places
 
 **Venue**:
-The physical place a Host lists: address, photos, opening hours, amenities and Access instructions. A Venue holds one or more Spaces. It goes live only after an Admin approves it.
+The physical place a Host lists: address, photos, opening hours, amenities and Access instructions. A Venue holds one or more Spaces. It can be submitted for approval only with at least 3 photos, Access instructions, opening hours, one priced Space and the Host's Stripe onboarding complete, and goes live only after an Admin approves it. An Admin can suspend a live Venue.
 _Avoid_: Listing, property, location, workspace (for the whole place)
 
 **Space**:
@@ -74,9 +74,12 @@ A Guest's saved Venues to come back to.
 _Avoid_: Favourites, saved list
 
 **Review**:
-A Guest's rating and comment on a Space, left after their Booking ends. Hosts do not review Guests.
+A Guest's 1 to 5 star rating and comment on a Space: one per Booking, open for 14 days after it ends, shown on the Space with its average rating. Hosts do not review Guests.
 
 ## Money
+
+**Price**:
+The amount in pounds a Host sets for a Booking length on a Space. It is the final amount the Guest pays, including any VAT, which is the Host's responsibility.
 
 **Commission**:
 The share of each Booking's price that SpaceShare keeps: 15%, charged to the Host. Guests pay no service fee.
