@@ -1,4 +1,6 @@
-import type { Payments } from '@/server/ports'
+import { createHmac, timingSafeEqual } from 'node:crypto'
+import { InvalidWebhookSignatureError, type Payments } from '@/server/ports'
+import { toPaymentsEvent, type StripeEventLike } from '../stripe-event'
 
 type PaymentStatus = 'requires_payment' | 'succeeded' | 'cancelled'
 
@@ -19,6 +21,7 @@ export class FakePayments implements Payments {
   readonly hostAccounts = new Map<string, { hostId: string; email: string }>()
   readonly payments = new Map<string, FakePayment>()
   readonly refunds: { refundId: string; paymentIntentId: string; amountPence: number }[] = []
+  readonly onboardingLinks: { accountId: string; returnUrl: string; refreshUrl: string }[] = []
   readonly payouts: {
     transferId: string
     hostAccountId: string
@@ -45,7 +48,9 @@ export class FakePayments implements Payments {
     return { accountId }
   }
 
-  async createHostOnboardingLink({ accountId }: { accountId: string }) {
+  async createHostOnboardingLink(input: { accountId: string; returnUrl: string; refreshUrl: string }) {
+    const { accountId } = input
+    this.onboardingLinks.push(input)
     return { url: `https://connect.stripe.test/onboarding/${accountId}` }
   }
 
@@ -103,6 +108,22 @@ export class FakePayments implements Payments {
       this.payouts.push({ transferId, ...input })
       return { transferId }
     })
+  }
+
+  private readonly webhookSecret = 'whsec_fake'
+
+  /** Test helper: the signature Stripe would send with this webhook payload. */
+  signWebhook(payload: string) {
+    return createHmac('sha256', this.webhookSecret).update(payload).digest('hex')
+  }
+
+  async parseWebhookEvent({ payload, signature }: { payload: string; signature: string }) {
+    const expected = Buffer.from(this.signWebhook(payload))
+    const given = Buffer.from(signature)
+    if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
+      throw new InvalidWebhookSignatureError()
+    }
+    return toPaymentsEvent(JSON.parse(payload) as StripeEventLike)
   }
 
   refundedPence(paymentIntentId: string) {
